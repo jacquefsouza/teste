@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Aviator 1.35 – Detector + Simulador</title>
+<title>Aviator 1.35 – Detector + Simulador (com 5 filtros)</title>
 <style>
   :root{
     --bg:#0f1221;--card:#171a2b;--ink:#e8ecff;--muted:#aab3d9;--accent:#71d49b;--chip:#242842;
@@ -16,7 +16,7 @@
   .wrap{max-width:1100px;margin:0 auto}
   header{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px}
   h1{font-size:18px;margin:0;font-weight:800}
-  .badge{padding:6px 10px;border-radius:999px;background:#1b1f36;color:var(--muted);font-size:12px;border:1px solid var(--line)}
+  .badge{padding:6px 10px;border-radius:999px;background:#1b1f36;color:#muted;font-size:12px;border:1px solid var(--line)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 8px 30px rgba(0,0,0,.25)}
   .grid{display:grid;gap:12px}
   @media(min-width:980px){.grid{grid-template-columns:1.2fr .8fr}}
@@ -53,18 +53,15 @@
   th{color:#9fb0ff;font-weight:800}
   tbody tr:hover{background:#141a33}
   .right{text-align:right}
-  .muted{color:var(--muted)}
-  .profit{color:#b3ffcf}
-  .loss{color:#ffc2c2}
+  .muted{color:#aab3d9}
   .notice{margin-top:6px;color:#d6dbff;font-size:12px}
-  a{color:var(--link)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Aviator 1.35 – Detector de Entradas + Simulador</h1>
-    <span class="badge">Filtros: 3× &lt; 1.10 • 4× entre 1.00–1.30</span>
+    <span class="badge">Filtros ativos: P1…P5 • alvo 1.35x</span>
   </header>
 
   <div class="grid">
@@ -108,26 +105,29 @@
         <div id="led" class="dot no" aria-hidden="true"></div>
         <div>
           <div id="headline" style="font-weight:800">Aguardando padrão…</div>
-          <div id="subtitle" class="muted">Digite as últimas odds para saber se a <b>PRÓXIMA</b> é entrada para o alvo.</div>
+          <div id="subtitle" class="muted">Digite as últimas odds para saber se a <b>PRÓXIMA</b> é entrada.</div>
         </div>
       </div>
 
       <div style="margin-top:10px">
         <div class="chips">
-          <div id="chipP1" class="chip">Padrão 1: 3 seguidas &lt; 1.10</div>
-          <div id="chipP2" class="chip">Padrão 2: 4 seguidas 1.00–1.30</div>
+          <div id="chipP1" class="chip">P1: 3× &lt; 1.10 (93–95%)</div>
+          <div id="chipP2" class="chip">P2: 4× 1.00–1.30 (90–92%)</div>
+          <div id="chipP3" class="chip">P3: 2×&lt;1.05 + 1× 1.20–1.30 (91–93%)</div>
+          <div id="chipP4" class="chip">P4: 6× 1.35–2.00 (90–91%)</div>
+          <div id="chipP5" class="chip">P5: 1.00 ➜ &gt;3.00 (91–93%)</div>
         </div>
-        <div class="notice">Se algum padrão estiver <b>ativo</b>, a recomendação é <b>ENTRAR na próxima</b> (auto cashout no alvo).</div>
+        <div class="notice">Quando um chip ficar ativo, a recomendação é <b>ENTRAR na próxima</b> (auto cashout no alvo).</div>
       </div>
     </section>
 
     <section class="card">
       <div class="block">
-        <div class="kpi"><div class="lbl">Sinais gerados</div><div class="val" id="kSignals">0</div></div>
-        <div class="kpi"><div class="lbl">Entradas resolvidas</div><div class="val" id="kResolved">0</div></div>
+        <div class="kpi"><div class="lbl">Sinais</div><div class="val" id="kSignals">0</div></div>
+        <div class="kpi"><div class="lbl">Resolvidos</div><div class="val" id="kResolved">0</div></div>
         <div class="kpi"><div class="lbl">Acertos</div><div class="val" id="kWins">0</div></div>
         <div class="kpi"><div class="lbl">Erros</div><div class="val" id="kLoss">0</div></div>
-        <div class="kpi"><div class="lbl">Lucro acumulado (R$)</div><div class="val" id="kProfit">0,00</div></div>
+        <div class="kpi"><div class="lbl">Lucro (R$)</div><div class="val" id="kProfit">0,00</div></div>
         <div class="kpi"><div class="lbl">Taxa de acerto</div><div class="val" id="kHit">0%</div></div>
       </div>
     </section>
@@ -135,7 +135,7 @@
 
   <section class="card">
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-      <div class="muted">Histórico de sinais (a próxima odd resolve o sinal aberto)</div>
+      <div class="muted">Histórico (a próxima odd resolve o sinal aberto)</div>
       <div class="row">
         <button class="ghost" id="btnExportOdds">Exportar odds</button>
         <button class="ghost" id="btnExportSignals">Exportar sinais</button>
@@ -149,7 +149,7 @@
             <th>Odd</th>
             <th>Sinal?</th>
             <th>Tipo</th>
-            <th>Entrada na rodada</th>
+            <th>Entrada</th>
             <th>Resultado</th>
             <th class="right">Lucro (R$)</th>
           </tr>
@@ -161,7 +161,7 @@
 </div>
 
 <script>
-const LS = "aviator135_sim_v1";
+const LS = "aviator135_sim_v2";
 const $ = id => document.getElementById(id);
 const toBR = n => (Math.round(n*100)/100).toFixed(2).replace('.',',');
 
@@ -178,27 +178,57 @@ let state = load() || {odds:[], signals:[], stake:50, target:1.35};
 function load(){ try{ const raw = localStorage.getItem(LS); return raw? JSON.parse(raw):null; }catch(e){ return null; } }
 function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
 
+// P1: últimas 3 < 1.10
+// P2: últimas 4 em [1.00, 1.30]
+// P3: últimas 3 contêm >=2 <1.05 e a outra em [1.20,1.30] (ordem livre)
+// P4: últimas 6 em [1.35, 2.00]
+// P5: penúltima == 1.00 e última > 3.00 (ordem fixa 1.00 ➜ >3.00)
 function checkPatterns(list){
   const len = list.length;
-  let p1=false, p2=false;
+  let p1=false,p2=false,p3=false,p4=false,p5=false;
+
   if (len>=3){
     const a=list[len-3], b=list[len-2], c=list[len-1];
     p1 = (a<1.10 && b<1.10 && c<1.10);
+
+    const arr=[a,b,c];
+    const lt105 = arr.filter(x=>x<1.05).length;
+    const mid = arr.filter(x=>x>=1.20 && x<=1.30).length;
+    p3 = (lt105>=2 && mid>=1);
   }
+
   if (len>=4){
-    const w = list.slice(len-4);
-    p2 = w.every(x => x>=1.00 && x<=1.30);
+    const w4 = list.slice(len-4);
+    p2 = w4.every(x => x>=1.00 && x<=1.30);
   }
-  return {p1,p2,enter:(p1||p2)};
+
+  if (len>=6){
+    const w6 = list.slice(len-6);
+    p4 = w6.every(x => x>=1.35 && x<=2.00);
+  }
+
+  if (len>=2){
+    const prev=list[len-2], last=list[len-1];
+    p5 = (prev===1.00 && last>3.00);
+  }
+
+  return {p1,p2,p3,p4,p5, enter:(p1||p2||p3||p4||p5)};
 }
 
+/* ===== Signals ===== */
 function maybeCreateSignal(){
-  const {p1,p2,enter} = checkPatterns(state.odds);
-  if (!enter) return;
+  const flags = checkPatterns(state.odds);
+  if (!flags.enter) return;
   const createdAtIndex = state.odds.length;
   const entryIndex = createdAtIndex + 1;
   if (state.signals.some(s => s.entryIndex === entryIndex)) return;
-  state.signals.push({ id: cryptoRandomId(), createdAtIndex, entryIndex, types:{p1,p2}, resolved:false, win:null, profit:0 });
+  state.signals.push({
+    id: cryptoRandomId(),
+    createdAtIndex,
+    entryIndex,
+    types: flags,
+    resolved:false, win:null, profit:0
+  });
 }
 
 function resolveSignalsIfPossible(){
@@ -209,7 +239,9 @@ function resolveSignalsIfPossible(){
     if (!s.resolved && s.entryIndex === idx){
       const resultOdd = state.odds[idx-1];
       const win = (resultOdd >= target);
-      s.resolved = true; s.win = win; s.profit = win ? (stake*target - stake) : (-stake);
+      s.resolved = true;
+      s.win = win;
+      s.profit = win ? (stake*target - stake) : (-stake);
     }
   }
 }
@@ -222,21 +254,25 @@ function cryptoRandomId(){
   return String(Date.now())+Math.random().toString(16).slice(2);
 }
 
+/* ===== Render ===== */
 function renderStatus(){
-  const {p1,p2,enter} = checkPatterns(state.odds);
-  const led = $('led'), headline=$('headline'), subtitle=$('subtitle');
-  const chip1=$('chipP1'), chip2=$('chipP2');
-  chip1.classList.toggle('on', p1);
-  chip2.classList.toggle('on', p2);
+  const f = checkPatterns(state.odds);
+  $('chipP1').classList.toggle('on', f.p1);
+  $('chipP2').classList.toggle('on', f.p2);
+  $('chipP3').classList.toggle('on', f.p3);
+  $('chipP4').classList.toggle('on', f.p4);
+  $('chipP5').classList.toggle('on', f.p5);
 
-  if (enter){
+  const led = $('led'), headline=$('headline'), subtitle=$('subtitle');
+  if (f.enter){
     led.classList.remove('no'); led.classList.add('ok');
     headline.textContent = `✅ ENTRAR na PRÓXIMA (${Number(state.target).toFixed(2)}x)`;
-    subtitle.innerHTML = (p1&&p2)? 'Ambos os padrões ativos.' : (p1?'Padrão 1 ativo: 3 seguidas < 1.10.':'Padrão 2 ativo: 4 seguidas 1.00–1.30.');
+    const active = ['P1','P2','P3','P4','P5'].filter(k=>f[k.toLowerCase()]).join('+');
+    subtitle.innerHTML = active ? `Ativo: <b>${active}</b>` : 'Padrão ativo.';
   } else {
     led.classList.remove('ok'); led.classList.add('no');
     headline.textContent = 'Aguardando padrão…';
-    subtitle.innerHTML = 'Nenhum padrão ativo.';
+    subtitle.textContent = 'Nenhum padrão ativo.';
   }
 }
 
@@ -253,25 +289,23 @@ function renderTable(){
     const tr = document.createElement('tr');
     const tdIdx = td(r.idx,'right');
     const tdOdd = td(formatOdd(r.odd));
-    let signalTxt = '', typeTxt = '', entryTxt = '', resultTxt = '', profitTxt = '';
+    let signalTxt='—', typeTxt='—', entryTxt='—', resultTxt='—', profitTxt='—';
 
     if (r.signalHere){
-      const t = r.signalHere.types;
-      signalTxt = 'SIM';
-      typeTxt = t.p1 && t.p2 ? 'P1+P2' : (t.p1?'P1':'P2');
+      signalTxt='SIM';
+      const t=r.signalHere.types;
+      const active = ['P1','P2','P3','P4','P5'].filter(k=>t[k.toLowerCase()]);
+      typeTxt = active.join('+') || '—';
       entryTxt = r.signalHere.entryIndex;
-    } else {
-      signalTxt = '—'; typeTxt = '—'; entryTxt = '—';
     }
 
     if (r.resolves.length){
       const s = r.resolves[0];
       if (s.resolved){
-        const win = s.win;
-        resultTxt = win ? 'ACERTO' : 'ERRO';
-        profitTxt = (win?'+':'') + toBR(s.profit);
-      } else { resultTxt = '—'; profitTxt = '—'; }
-    } else { resultTxt = '—'; profitTxt='—'; }
+        resultTxt = s.win ? 'ACERTO' : 'ERRO';
+        profitTxt = (s.win?'+':'') + toBR(s.profit);
+      }
+    }
 
     tr.append(tdIdx, tdOdd, td(signalTxt), td(typeTxt), td(entryTxt), td(resultTxt), tdr(profitTxt));
     tb.appendChild(tr);
@@ -299,6 +333,7 @@ function renderKPIs(){
 
 function renderAll(){ renderStatus(); renderTable(); renderKPIs(); }
 
+/* ===== Actions ===== */
 function addOdd(nRaw){
   const n = normNum(nRaw);
   if (isNaN(n)){ alert('Digite uma odd válida (ex: 1,03 ou 1.03)'); return; }
@@ -341,8 +376,8 @@ function exportCSVOdds(){
 function exportCSVSignals(){
   const header = 'id,createdAtIndex,entryIndex,types,resolved,win,profit\n';
   const lines = state.signals.map(s=>{
-    const t = s.types.p1 && s.types.p2 ? 'P1+P2' : (s.types.p1?'P1':'P2');
-    return `${s.id},${s.createdAtIndex},${s.entryIndex},${t},${s.resolved},${s.win},${s.profit.toFixed(2)}`;
+    const active = ['P1','P2','P3','P4','P5'].filter(k=>s.types[k.toLowerCase()]).join('+');
+    return `${s.id},${s.createdAtIndex},${s.entryIndex},${active},${s.resolved},${s.win},${s.profit.toFixed(2)}`;
   }).join('\n');
   download('sinais-aviator-135.csv', header+lines);
 }
